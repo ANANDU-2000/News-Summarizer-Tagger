@@ -1,0 +1,29 @@
+# Flask - Web framework
+flask==3.0.0
+
+# Flask-CORS
+flask-cors==4.0.0
+
+# SQLAlchemy ORM (compatible with Python 3.13)
+sqlalchemy==1.4.52
+
+
+# Transformers - HuggingFace library
+transformers==4.46.2
+
+# PyTorch - latest available for Python 3.13
+torch==2.8.0
+
+# Requests
+requests==2.31.0
+
+# Python-dotenv
+python-dotenv==1.0.0
+
+# SentencePiece (latest working version with prebuilt wheels)
+sentencepiece==0.2.1
+
+# Protobuf - required for transformers
+protobuf==3.20.3
+
+feedparser==6.0.11

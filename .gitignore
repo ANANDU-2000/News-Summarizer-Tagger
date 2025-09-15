@@ -1,0 +1,6 @@
+echo venv/ > .gitignore
+echo __pycache__/ >> .gitignore
+echo *.pyc >> .gitignore
+echo *.db >> .gitignore
+echo .env >> .gitignore
+echo live_news.json >> .gitignore

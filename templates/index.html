@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>News Summarizer & Tagger</title>
+    
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 20px;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin: 20px 0;
+        }
+        
+        .stat-item {
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .stat-label {
+            color: #666;
+            font-size: 0.9em;
+        }
+        
+        .controls {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        .filter-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+        
+        .filter-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 25px;
+            background: #f0f0f0;
+            color: #333;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        
+        .filter-btn:hover {
+            background: #667eea;
+            color: white;
+            transform: translateY(-2px);
+        }
+        
+        .filter-btn.active {
+            background: #667eea;
+            color: white;
+        }
+        
+        .search-box {
+            display: flex;
+            gap: 10px;
+        }
+        
+        #searchInput {
+            flex: 1;
+            padding: 12px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 25px;
+            font-size: 14px;
+            outline: none;
+        }
+        
+        #searchInput:focus {
+            border-color: #667eea;
+        }
+        
+        #searchBtn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 25px;
+            background: #667eea;
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        
+        #searchBtn:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
+        }
+        
+        .articles-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 25px;
+        }
+        
+        .article-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .article-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+        }
+        
+        .article-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 15px;
+        }
+        
+        .article-categories {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+        
+        .category-tag {
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        
+        .category-tech {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+        
+        .category-health {
+            background: #f3e5f5;
+            color: #7b1fa2;
+        }
+        
+        .category-sports {
+            background: #e8f5e9;
+            color: #388e3c;
+        }
+        
+        .category-politics {
+            background: #fff3e0;
+            color: #f57c00;
+        }
+        
+        .category-environment {
+            background: #e0f2f1;
+            color: #00796b;
+        }
+        
+        .category-business {
+            background: #fce4ec;
+            color: #c2185b;
+        }
+        
+        .category-general {
+            background: #f5f5f5;
+            color: #616161;
+        }
+        
+        .article-date {
+            color: #999;
+            font-size: 12px;
+        }
+        
+        .article-title {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+            line-height: 1.4;
+        }
+        
+        .article-summary {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+        
+        .article-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .read-more-btn {
+            padding: 8px 16px;
+            border: 2px solid #667eea;
+            border-radius: 20px;
+            background: transparent;
+            color: #667eea;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+        
+        .read-more-btn:hover {
+            background: #667eea;
+            color: white;
+        }
+        
+        .refresh-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+        
+        .refresh-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .refresh-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 50px;
+            color: white;
+            font-size: 1.2em;
+        }
+        
+        .error-message {
+            background: #ff5252;
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: center;
+        }
+        
+        .no-articles {
+            text-align: center;
+            padding: 50px;
+            background: white;
+            border-radius: 15px;
+            color: #666;
+        }
+        
+        /* Modal for full article */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.7);
+            z-index: 1000;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        
+        .modal-content {
+            background: white;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 40px;
+            border-radius: 15px;
+            position: relative;
+        }
+        
+        .close-modal {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 30px;
+            cursor: pointer;
+            color: #999;
+        }
+        
+        .close-modal:hover {
+            color: #333;
+        }
+        
+        .modal-title {
+            margin-bottom: 20px;
+            color: #333;
+        }
+        
+        .modal-body {
+            color: #666;
+            line-height: 1.8;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header Section -->
+        <header>
+            <h1>📰 News Summarizer & Tagger</h1>
+            <p class="subtitle">AI-Powered News Intelligence Platform</p>
+            
+            <!-- Refresh Button -->
+            <div style="text-align: center; margin-bottom: 20px;">
+                <button id="refreshBtn" onclick="refreshNews()" class="refresh-btn">
+                    🔄 Refresh Live News
+                </button>
+                <div id="refreshStatus" style="margin-top: 10px; font-size: 14px; color: #666;"></div>
+            </div>
+            
+            <!-- Statistics Display -->
+            <div class="stats">
+                <div class="stat-item">
+                    <div class="stat-number" id="totalArticles">0</div>
+                    <div class="stat-label">Total Articles</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" id="totalCategories">0</div>
+                    <div class="stat-label">Categories</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" id="processingTime">2.5s</div>
+                    <div class="stat-label">Avg Processing</div>
+                </div>
+            </div>
+        </header>
+        
+        <!-- Controls Section -->
+        <div class="controls">
+            <!-- Category Filter Buttons -->
+            <div class="filter-buttons">
+                <button class="filter-btn active" onclick="filterByCategory('all')">All Articles</button>
+                <button class="filter-btn" onclick="filterByCategory('tech')">🚀 Tech</button>
+                <button class="filter-btn" onclick="filterByCategory('health')">🏥 Health</button>
+                <button class="filter-btn" onclick="filterByCategory('sports')">⚽ Sports</button>
+                <button class="filter-btn" onclick="filterByCategory('politics')">🏛️ Politics</button>
+                <button class="filter-btn" onclick="filterByCategory('environment')">🌱 Environment</button>
+                <button class="filter-btn" onclick="filterByCategory('business')">💼 Business</button>
+            </div>
+            
+            <!-- Search Box -->
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="Search articles by keyword...">
+                <button id="searchBtn" onclick="searchArticles()">Search</button>
+            </div>
+        </div>
+        
+        <!-- Loading Message -->
+        <div class="loading" id="loading">Loading articles...</div>
+        
+        <!-- Articles Grid -->
+        <div class="articles-grid" id="articlesContainer"></div>
+        
+        <!-- No Articles Message -->
+        <div class="no-articles" id="noArticles" style="display: none;">
+            No articles found matching your criteria.
+        </div>
+    </div>
+    
+    <!-- Article Modal -->
+    <div class="modal" id="articleModal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal()">&times;</span>
+            <h2 class="modal-title" id="modalTitle"></h2>
+            <div class="modal-body" id="modalBody"></div>
+        </div>
+    </div>
+    
+    <script>
+        // Global variables to store articles and current filter
+        let allArticles = [];
+        let currentCategory = 'all';
+        
+        // Load articles when page loads
+        window.onload = function() {
+            loadArticles();
+            loadStats();
+        };
+        
+        // Load all articles from API
+        async function loadArticles() {
+            try {
+                const response = await fetch('/api/summaries');
+                const data = await response.json();
+                
+                if (data.success) {
+                    allArticles = data.articles;
+                    displayArticles(allArticles);
+                    document.getElementById('loading').style.display = 'none';
+                    document.getElementById('totalArticles').textContent = data.count;
+                } else {
+                    showError('Failed to load articles');
+                }
+            } catch (error) {
+                console.error('Error loading articles:', error);
+                showError('Error loading articles. Please refresh the page.');
+            }
+        }
+        
+        // Load statistics
+        async function loadStats() {
+            try {
+                const response = await fetch('/api/stats');
+                const data = await response.json();
+                
+                if (data.success) {
+                    document.getElementById('totalCategories').textContent = 
+                        Object.keys(data.categories).length;
+                }
+            } catch (error) {
+                console.error('Error loading stats:', error);
+            }
+        }
+        
+        // Display articles in grid
+        function displayArticles(articles) {
+            const container = document.getElementById('articlesContainer');
+            const noArticles = document.getElementById('noArticles');
+            
+            if (articles.length === 0) {
+                container.innerHTML = '';
+                noArticles.style.display = 'block';
+                return;
+            }
+            
+            noArticles.style.display = 'none';
+            container.innerHTML = articles.map(article => createArticleCard(article)).join('');
+        }
+        
+        // Create HTML for article card
+        function createArticleCard(article) {
+            const categories = article.categories || ['general'];
+            const categoryTags = categories.map(cat => 
+                `<span class="category-tag category-${cat}">${cat}</span>`
+            ).join('');
+            
+            const date = article.processed_at ? 
+                new Date(article.processed_at).toLocaleDateString() : 'Today';
+            
+            return `
+                <div class="article-card">
+                    <div class="article-header">
+                        <div class="article-categories">${categoryTags}</div>
+                        <span class="article-date">${date}</span>
+                    </div>
+                    <h3 class="article-title">${article.title}</h3>
+                    <p class="article-summary">${article.summary || 'Processing...'}</p>
+                    <div class="article-actions">
+                        <button class="read-more-btn" onclick="showFullArticle(${article.id})">
+                            Read Full Article
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+        
+        // Filter articles by category
+        async function filterByCategory(category) {
+            currentCategory = category;
+            
+            // Update active button
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Show loading
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('articlesContainer').innerHTML = '';
+            
+            try {
+                const url = category === 'all' ? 
+                    '/api/summaries' : 
+                    `/api/search?category=${category}`;
+                
+                const response = await fetch(url);
+                const data = await response.json();
+                
+                if (data.success) {
+                    displayArticles(data.articles);
+                }
+            } catch (error) {
+                console.error('Error filtering articles:', error);
+            } finally {
+                document.getElementById('loading').style.display = 'none';
+            }
+        }
+        
+        // Search articles by keyword
+        async function searchArticles() {
+            const keyword = document.getElementById('searchInput').value.trim();
+            
+            if (!keyword) {
+                loadArticles();
+                return;
+            }
+            
+            // Show loading
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('articlesContainer').innerHTML = '';
+            
+            try {
+                const response = await fetch(`/api/search?keyword=${encodeURIComponent(keyword)}`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    displayArticles(data.articles);
+                }
+            } catch (error) {
+                console.error('Error searching articles:', error);
+            } finally {
+                document.getElementById('loading').style.display = 'none';
+            }
+        }
+        
+        // Show full article in modal
+        async function showFullArticle(articleId) {
+            try {
+                const response = await fetch(`/api/article/${articleId}`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    const article = data.article;
+                    document.getElementById('modalTitle').textContent = article.title;
+                    document.getElementById('modalBody').innerHTML = `
+                        <p><strong>Summary:</strong></p>
+                        <p>${article.summary}</p>
+                        <br>
+                        <p><strong>Full Article:</strong></p>
+                        <p>${article.content.replace(/\n/g, '<br><br>')}</p>
+                    `;
+                    document.getElementById('articleModal').style.display = 'block';
+                }
+            } catch (error) {
+                console.error('Error loading article:', error);
+            }
+        }
+        
+        // Close modal
+        function closeModal() {
+            document.getElementById('articleModal').style.display = 'none';
+        }
+        
+        // Show error message
+        function showError(message) {
+            document.getElementById('loading').innerHTML = 
+                `<div class="error-message">${message}</div>`;
+        }
+        
+        // Handle Enter key in search box
+        document.getElementById('searchInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                searchArticles();
+            }
+        });
+        
+        // Refresh live news function
+        async function refreshNews() {
+            const refreshBtn = document.getElementById('refreshBtn');
+            const refreshStatus = document.getElementById('refreshStatus');
+            
+            // Disable button and show loading
+            refreshBtn.disabled = true;
+            refreshBtn.innerHTML = '🔄 Fetching Live News...';
+            refreshStatus.innerHTML = 'Connecting to news sources...';
+            
+            try {
+                const response = await fetch('/api/refresh', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    refreshStatus.innerHTML = `✅ ${result.message}`;
+                    
+                    // Reload articles and stats
+                    await loadArticles();
+                    await loadStats();
+                    
+                    // Show success message
+                    setTimeout(() => {
+                        refreshStatus.innerHTML = `🎉 News refreshed! ${result.live_news.count} new articles added.`;
+                    }, 1000);
+                } else {
+                    refreshStatus.innerHTML = `❌ Error: ${result.error || 'Failed to refresh news'}`;
+                }
+                
+            } catch (error) {
+                refreshStatus.innerHTML = `❌ Network error: ${error.message}`;
+            } finally {
+                // Re-enable button
+                refreshBtn.disabled = false;
+                refreshBtn.innerHTML = '🔄 Refresh Live News';
+                
+                // Clear status after 5 seconds
+                setTimeout(() => {
+                    refreshStatus.innerHTML = '';
+                }, 5000);
+            }
+        }
+    </script>
+</body>
+</html>
