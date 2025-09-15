@@ -1,6 +1,4 @@
-"""
-this is main file for my news app, i use flask because easy for me, not big project, just for learn and try. why flask? idk, i see in youtube. maybe not best, but work for me.
-"""
+
 
 from flask import Flask, render_template, jsonify, request
 from flask_cors import CORS
@@ -8,25 +6,21 @@ import json
 import os
 from datetime import datetime
 
- # i import my other file here, so i can use them. why so many import? maybe i can do less, but i not sure.
 import config
 from models import Article, get_session, init_database
 from summarizer import summarize_article, init_huggingface_summarizer
 from categorizer import categorize_article
 from news_fetcher import fetch_live_news, save_live_news_to_json
 
- # i start flask app here, and allow my web to talk to backend. why need cors? i not understand fully, but without it my web not work.
 app = Flask(__name__)
 CORS(app)  # so my web page can talk to backend, not block. maybe security problem? idk
 
- # i make database ready when app start. why here? i think need before use db, but maybe can do better way
 print("Initializing database...")
 init_database()
 
 def load_json_articles():
     """
-    i load news from newsArticles.json file, this is my main data for now. why json? i see many use it, maybe better way exist
-    return: list of news
+    Load news from newsArticles.json file.
     """
     try:
         with open('newsArticles.json', 'r', encoding='utf-8') as f:
@@ -42,7 +36,7 @@ def load_json_articles():
 
 def process_and_store_articles():
     """
-    i make all news short, find what type, and put in database. i do this before user ask, so app fast. why not do on demand? idk, maybe slow if do later
+    Process and store articles in the database.
     """
     session = get_session()
     
@@ -103,8 +97,7 @@ def process_and_store_articles():
 
 def process_live_news():
     """
-    i get news from internet, make short, put in database. return how many i do. why so many try/except? i always get error if not
-    return: result info
+    Fetch live news, summarize, categorize, and store in database.
     """
     print("\n🌐 Fetching live news...")
     
@@ -187,20 +180,18 @@ def process_live_news():
         }
 
 
-# here is all my url, like what user can open in browser. why so many route? i just copy from flask doc, maybe too much
 
 @app.route('/')
 def index():
     """
-    this is main page, show my web ui. why use template? i see in flask doc, maybe can do with static html too
+    Main page, shows web UI.
     """
     return render_template('index.html')
 
 @app.route('/api/summaries')
 def get_summaries():
     """
-    this url give all news with summary, for my web page to show. why json? i see react use it, so i use too
-    return: all news in json
+    Get all news with summary as JSON.
     """
     session = get_session()
     
@@ -229,7 +220,7 @@ def get_summaries():
 @app.route('/api/search')
 def search_articles():
     """
-    this url for search news, by type or by word. return only what user want. why not use elasticsearch? i not know how, maybe later
+    Search news by category or keyword.
     """
     session = get_session()
     
@@ -277,7 +268,7 @@ def search_articles():
 @app.route('/api/article/<int:article_id>')
 def get_article(article_id):
     """
-    this url for get one news by id, show all info for that news. why not use slug? i see in blog, but i not know how
+    Get one news article by ID.
     """
     session = get_session()
     
@@ -308,7 +299,7 @@ def get_article(article_id):
 @app.route('/api/process', methods=['POST'])
 def process_new_articles():
     """
-    this url for make app process news again, if i want update. why not auto? i lazy to setup cron
+    Process news again and update database.
     """
     try:
         process_and_store_articles()
@@ -327,7 +318,7 @@ def process_new_articles():
 @app.route('/api/live-news', methods=['POST'])
 def fetch_and_process_live_news():
     """
-    this url for get new news from internet and process, return how many new. why post? i see in api doc, maybe get also ok
+    Fetch and process live news from internet.
     """
     try:
         result = process_live_news()
@@ -344,7 +335,7 @@ def fetch_and_process_live_news():
 @app.route('/api/refresh', methods=['POST'])
 def refresh_news():
     """
-    this url for refresh all news, get new and show how many total. why not just reload page? i want api style
+    Refresh all news and show total.
     """
     try:
         # First fetch live news
@@ -371,7 +362,7 @@ def refresh_news():
 @app.route('/api/stats')
 def get_stats():
     """
-    this url for show stats, like how many news, what type, etc. why count like this? maybe can do with sql, but i not know
+    Show stats like news count and categories.
     """
     session = get_session()
     
@@ -403,7 +394,7 @@ def get_stats():
 # Main execution
 if __name__ == '__main__':
     """
-    i start my app here, when i run python app.py, it do all setup and start web. why not use gunicorn? i just use default flask, easy for me
+    Start the Flask app.
     """
     
     print("=" * 50)

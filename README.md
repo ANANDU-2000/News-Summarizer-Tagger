@@ -1,75 +1,49 @@
 
+# News Summarizer & Tagger
 
-## step 1 must
-#  config.py apis models keys and news_fetcher.py newsapi key in apis.txt file check make it coorect
+A simple Flask web app that fetches news from multiple sources, summarizes articles using AI or extractive methods, categorizes them, and provides a searchable web interface.
 
+## Features
+- Fetches news from NewsAPI, RSS feeds, and Reddit,json input
+- Summarizes articles using AI or simple extractive methods
+- Categorizes news (tech, health, sports, etc.)
+- Stores articles in a database
+- Web interface for browsing, searching, and filtering news
 
-# COMPLETE SETUP & RUN INSTRUCTIONS
+## Installation
 
-##  Setup Python Environment
+### 1. Clone the repository
 ```bash
-# Create virtual environment
-python -m venv venv
-
-# Activate it
-# Windows:
-venv\Scripts\activate
-# Mac/Linux:
-source venv/bin/activate
-
-# Install dependencies
-pip install -r requirements.txt
-or 
-pip install -r requirements.txt --no-cache-dir -i https://pypi.tuna.tsinghua.edu.cn/simple
-
+git clone https://github.com/ANANDU-2000/PortofolioAnandu.git
+cd news-summarizer
 ```
 
-##  Run the Application
+### 2. Set up Python environment
+```bash
+python -m venv venv
+# Activate the environment:
+# On Windows:
+venv\Scripts\activate
+# On Mac/Linux:
+source venv/bin/activate
+```
+
+### 3. Install dependencies
+```bash
+pip install --upgrade pip
+pip install -r requirements.txt
+```
+
+### 4. Configure API keys
+- Edit `apis.txt` and add your API keys for NewsAPI, HuggingFace, and Euri if needed.
+- Make sure `config.py` loads these keys correctly.
+
+### 5. Run the application
 ```bash
 python app.py
 ```
 
-##  Open Browser
-- Go to: http://localhost:5000
-- You'll see the news articles being processed
-- Click categories to filter
-- Use search to find specific articles
-### If you get import errors:
-```bash
-pip install --upgrade pip
-pip install -r requirements.txt --force-reinstall
-```
+### 6. Open the app
+- Go to [http://localhost:5000](http://localhost:5000) in your browser.
 
-### If database errors:
-- Delete news.db file
-- Run app.py again
-
-### If port 5000 is busy:
-- Change port in app.py last line to 5001
-
-## 📊 EXPECTED OUTPUT
-
-When running successfully, you'll see:
-```
-==================================================
-NEWS SUMMARIZER & TAGGER
-==================================================
-
-Checking articles...
-Loaded 15 articles from JSON
-Initializing AI models...
-Loading HuggingFace model... This may take a minute on first run.
-
-Processing article 1/15: AI Boosts Healthcare Diagnostics
-  Generating summary...
-  Categorizing...
-  ✓ Saved: Categories: ['tech', 'health']
-
-[... continues for all 15 articles ...]
-
-✓ All articles processed successfully!
-
-Starting web server...
-Access the app at: http://localhost:5000
-==================================================
-```
+---

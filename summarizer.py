@@ -1,6 +1,4 @@
-"""
-this file for make news short, like summary. i use some ai, but not always, sometimes just simple way. i not pro, just try make it work for me.
-"""
+
 
 import config
 import requests
@@ -10,7 +8,7 @@ summarizer_model = None
 
 def init_huggingface_summarizer():
     """
-    this for start the summary thing, but now i just fake it, not real model. maybe later i put real one.
+    Initialize the summarization system.
     """
     global summarizer_model
     
@@ -27,9 +25,7 @@ def init_huggingface_summarizer():
 
 def summarize_extractive(text):
     """
-    this make summary by just take important sentence, not use ai, just simple way. good for me, not need big computer.
-    text: what i want make short
-    return: short text
+    Make summary by extracting important sentences.
     """
     
     # i cut text to sentence, try make it easy
@@ -76,9 +72,7 @@ def summarize_extractive(text):
 
 def summarize_with_euri(text):
     """
-    this use euri ai to make summary, need internet and key. if other way not work, i try this.
-    text: what i want make short
-    return: short text from ai
+    Use Euri AI to make summary.
     """
     
     headers = {
@@ -124,10 +118,7 @@ def summarize_with_euri(text):
 
 def summarize_article(text, use_euri=False):
     """
-    this is main function, i try make summary with many way. if one not work, try other. always try get some summary.
-    text: what i want make short
-    use_euri: if true, use ai first
-    return: short text
+    Main function to make summary with multiple methods.
     """
     
     # if user want, i use ai first
@@ -153,9 +144,7 @@ def summarize_article(text, use_euri=False):
 
 def batch_summarize(articles):
     """
-    this for make summary for many news, not just one. i do all in loop, show progress.
-    articles: list of news
-    return: list with summary
+    Make summary for many news articles.
     """
     
     # i start model one time, but now not real model, just for later

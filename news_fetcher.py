@@ -1,6 +1,5 @@
-"""
 this file for get news from internet, like live news. i try get news from some place, not always work but i try my best. not pro code, just for learn and try.
-"""
+
 
 import requests
 import json
@@ -11,7 +10,7 @@ import time
 
 def fetch_newsapi_news():
     """
-    this for get news from NewsAPI, but u need key (free key u can get in newsapi.org/register)
+    Fetch news from NewsAPI.
     """
   
     NEWSAPI_KEY = config.NEWSAPI_KEY  # get from .env via config.py
@@ -48,7 +47,7 @@ def fetch_newsapi_news():
 
 def fetch_rss_news():
     """
-    this one for get news from rss, no need key, just free. maybe not always work but i try.
+    Fetch news from RSS feeds.
     """
     rss_feeds = [
         "https://feeds.bbci.co.uk/news/rss.xml",
@@ -89,7 +88,7 @@ def fetch_rss_news():
 
 def fetch_reddit_news():
     """
-    this for get news from reddit, no need key, just simple. not always work, reddit sometimes block
+    Fetch news from Reddit.
     """
     try:
     # reddit no need key for simple get, but maybe block if too much
@@ -123,8 +122,7 @@ def fetch_reddit_news():
 
 def fetch_live_news():
     """
-    this is main one, i try get news from all place i can. i mix all news together, try not repeat same news.
-    return: all news i find, maybe not much, maybe a lot
+    Fetch and combine news from all sources.
     """
     print("🌐 Fetching live news from multiple sources...")
     
@@ -161,7 +159,7 @@ def fetch_live_news():
 
 def save_live_news_to_json(articles, filename="live_news.json"):
     """
-    i save all news to file, so i dont lose it. file is json, easy to read again
+    Save news articles to a JSON file.
     """
     try:
         with open(filename, 'w', encoding='utf-8') as f:
@@ -170,18 +168,5 @@ def save_live_news_to_json(articles, filename="live_news.json"):
     except Exception as e:
         print(f"❌ Error saving to JSON: {e}")
 
-# Test function
 if __name__ == "__main__":
-    print("🚀 Testing live news fetching...")
-    articles = fetch_live_news()
-    
-    if articles:
-        print(f"\n📋 Sample article:")
-        print(f"Title: {articles[0]['title']}")
-        print(f"Content: {articles[0]['content'][:200]}...")
-        print(f"Source: {articles[0]['source']}")
-        
-        # Save to file
-        save_live_news_to_json(articles)
-    else:
-        print("❌ No articles fetched")
+
